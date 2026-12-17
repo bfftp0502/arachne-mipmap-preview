@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>Mip 视图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151a21;color:#d9e3eb;font:12px system-ui;display:grid;grid-template-rows:auto 1fr auto;height:100vh}header,footer{display:flex;align-items:center;gap:6px;padding:7px;flex-wrap:wrap}label,button,select{border:1px solid #414d58;border-radius:5px;color:inherit;background:#26303a;padding:5px 8px;cursor:pointer;font:inherit}label{color:#101e22;background:#91e5d9;font-weight:bold}button:hover,label:hover{border-color:white}canvas{width:100%;height:100%;min-height:0;cursor:grab;touch-action:none;background:radial-gradient(#4a5463,#1d232e)}input[type=file]{display:none}input{width:88px;accent-color:#91e5d9}footer{color:#afc3cf}#status{margin-right:auto}#slot{max-width:130px}
+</style>
+<header><label>载入文件<input type=file multiple accept=".dds,.glb,.blk" id=files></label><select id=slot title="只指定 DDS 的目标材质"><option value="">自动匹配</option></select><select id=level><option value="-1">自动 Mip</option></select><button id=home>复位</button><span>偏移</span><input id=bias type=range min=-3 max=3 step=.25 value=0><span id=value>0</span></header>
+<canvas></canvas><footer><span id=status>选择 GLB，再多选颜色 DDS 和可选 BLK</span><span>拖动旋转 · 滚轮缩放 · 右键平移</span></footer>
+<script>/*BUNDLE*/</script>

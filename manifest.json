@@ -1,0 +1,1 @@
+{"api":1,"id":"mip-view","version":"0.1.0","name":"Mipmap 预览","description":"本地 GLB 与 DDS 多级贴图预览，支持自动采样、锁定层级和偏移。","permissions":["panel","material.read"],"panel":"panel.html","commands":[{"id":"inspect","kind":"inspect","label":"查询材质槽"}]}

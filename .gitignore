@@ -1,0 +1,7 @@
+node_modules/
+*.arcplugin
+preview.html
+*.glb
+*.dds
+*.blk
+test-local*
