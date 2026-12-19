@@ -11,13 +11,26 @@ const orbit=new OrbitControls(camera,canvas)
 let model, radius=1
 const textures=new Map(), aliases=new Map(), overrides=new Map()
 const bias={value:0}, fixed={value:-1}
+const reference=$('reference'), split=$('split')
+const compare={value:-1}, divider={value:0}
+function sync(){
+ fixed.value=Number(level.value)
+ compare.value=Number(reference.value)
+ split.disabled=compare.value<0
+ divider.value=canvas.width*Number(split.value)/100
+ $('ratio').textContent=split.value+'%'
+ $('bias').disabled=$('zero').disabled=fixed.value>=0
+ draw()
+}
+reference.onchange=split.oninput=sync
+$('zero').onclick=()=>{$('bias').value=0;bias.value=0;$('value').textContent='0';draw()}
 function draw(){renderer.render(scene,camera)}
 orbit.addEventListener('change',draw)
 new ResizeObserver(()=>{
  const w=canvas.clientWidth,h=canvas.clientHeight
  if(!w||!h)return
  camera.aspect=w/h;camera.updateProjectionMatrix()
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);draw()
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);sync()
 }).observe(canvas)
 function home(){
  orbit.target.set(0,0,0)
@@ -27,7 +40,7 @@ function home(){
 }
 $('home').onclick=home
 $('bias').oninput=e=>{bias.value=Number(e.target.value);$('value').textContent=bias.value;draw()}
-level.onchange=()=>{fixed.value=Number(level.value);draw()}
+level.onchange=sync
 
 // Read only static triangles from the binary buffer. Never resolve a GLB URI.
 function geometry(buf){
@@ -99,10 +112,15 @@ function match(){
   m.map=t||null;m.color.set(t?0xffffff:0x627180)
   if(t){used.add(k);max=Math.max(max,t.mipmaps.length)}
   m.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,{mipBias:bias,mipFixed:fixed})
-   s.fragmentShader='uniform float mipBias,mipFixed;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   Object.assign(s.uniforms,{mipBias:bias,mipFixed:fixed,mipCompare:compare,mipDivider:divider})
+   s.fragmentShader='uniform float mipBias,mipFixed,mipCompare,mipDivider;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #ifdef USE_MAP
     vec4 c=mipFixed<0.?texture(map,vMapUv,mipBias):textureLod(map,vMapUv,mipFixed);
+    if(mipCompare>=0.){
+     float dx=gl_FragCoord.x-mipDivider;
+     if(dx>=0.) c=textureLod(map,vMapUv,mipCompare);
+     if(abs(dx)<0.8) c.rgb=vec3(0.28,0.93,0.8);
+    }
     diffuseColor.rgb*=c.rgb;
    #endif`)
   }
@@ -111,10 +129,15 @@ function match(){
  const before=slot.value
  slot.length=1;for(const k of keys)slot.add(new Option(k,k))
  slot.value=keys.has(before)?before:''
- level.length=1;for(let i=0;i<max;i++)level.add(new Option('Mip '+i,i))
- fixed.value=-1;level.value='-1'
+ for(const select of [level,reference]){
+  const prior=Number(select.value)
+  select.length=1
+  for(let i=0;i<max;i++)select.add(new Option((select===reference?'右侧 · ':'')+'Mip '+i,i))
+  select.value=prior<max?prior:-1
+  select.disabled=!max
+ }
  status.textContent='匹配 '+used.size+'/'+keys.size+' 组 · '+max+' 层'+(used.size?'':' · 可选材质后载入 DDS')
- draw()
+ sync()
 }
 async function load(files){
  let reset=false
@@ -123,7 +146,7 @@ async function load(files){
   if(/\.glb$/i.test(f.name)){
    const next=geometry(await f.arrayBuffer())
    if(model){scene.remove(model);model.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}
-   model=next;scene.add(model);reset=true;overrides.clear();slot.value=''
+   model=next;scene.add(model);reset=true;level.value=reference.value='-1';overrides.clear();slot.value=''
    radius=Math.max(.001,new T.Box3().setFromObject(model).getBoundingSphere(new T.Sphere()).radius)
   }
  }
