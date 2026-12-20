@@ -1,30 +1,30 @@
 # Arachne Mipmap Preview
 
-在同一个三维视口里拉近、拉远，检查自定义 DDS 里的两套涂装如何过渡。下图来自 Windows 上的 Arachne 0.3.4 Web 工作台测试副本，使用 CM34 洛茜的车体和炮塔贴图。
+在同一个三维视口里拉近、拉远，检查自定义 DDS 里的两套涂装如何过渡。下图来自早期原型的 Windows 上的 Arachne 0.3.4 Web 工作台测试副本，使用 CM34 洛茜的车体和炮塔贴图。
 
 | 远景 · 银白 | 拉近 · 过渡 | 近景 · 红黑 |
 | --- | --- | --- |
 | [![远景](docs/shots/03-far.png)](docs/shots/03-far.png) | [![过渡](docs/shots/zoom-20.png)](docs/shots/zoom-20.png) | [![近景](docs/shots/zoom-27.png)](docs/shots/zoom-27.png) |
 
-**[下载 v0.2.0 插件和离线页面](https://github.com/bfftp0502/arachne-mipmap-preview/releases/tag/v0.2.0)** · [实现与验证](docs/viewport.md) · [宿主改动](https://github.com/bfftp0502/arachne/commit/7ec6e4707c17bbd945ddfb972780c88c29bbe97b)
+**[试用 v0.3.1 插件和离线页面](https://github.com/bfftp0502/arachne-mipmap-preview/releases/tag/v0.3.1)** · [实现与验证](docs/viewport.md) · [宿主改动](https://github.com/bfftp0502/arachne/commit/05d70cfb965c756df90c17e4cf36740647d05d9c)
 
 ## 选择预览方式
 
 | 使用环境 | 入口 | 功能 |
 | --- | --- | --- |
 | 官方 Arachne 0.3.4 | 安装插件后打开「窗口 → Mipmap 预览」 | 独立面板，选择 GLB 和 DDS，可锁定层级、调整偏移、左右对比 |
-| [改动后的 Arachne](https://github.com/bfftp0502/arachne/tree/feat/mipmap-preview) | 启用同一插件后，点击原视口「材质预览」旁的叠层图标 | 使用当前模型、UV 和相机，首次选择 DDS，随后按距离和角度自动采样 |
+| [改动后的 Arachne](https://github.com/bfftp0502/arachne/tree/feat/aep-mip-chains) | 启用同一插件后，点击原视口「材质预览」旁的叠层图标 | 使用当前模型、UV 和相机，在插件面板选择 DDS，随后按距离和角度自动采样 |
 | 浏览器 | 打开 preview.html | 与独立面板相同，无需安装 Arachne |
 
 **原视口入口需要宿主改动。** 单独安装 .arcplugin 不会给官方 0.3.4 增加这个按钮。原视口只实现自动采样，分屏、锁级和偏移仍在独立面板中。
 
 ## 在原视口试用
 
-1. 在[测试分支](https://github.com/bfftp0502/arachne/tree/feat/mipmap-preview)构建的工作台中打开「设置 → 插件与工具 → 安装 AEP」，选择 mip-view.arcplugin，确认安装并启用。
-2. 打开已有工程，点击叠层图标，多选与材质同名的颜色 DDS。需要更换文件时，打开「着色设置 → Mipmap 预览 · 选择 DDS…」。
-3. 滚轮缩放，观察车体侧板与炮塔。不同表面可能同时采样不同层级。点击「材质预览」恢复工程材质，再点击叠层图标可复用本次载入的贴图。
+1. 在[测试分支](https://github.com/bfftp0502/arachne/tree/feat/aep-mip-chains)构建的工作台中打开「设置 → 插件与工具 → 安装 AEP」，选择 mip-view.arcplugin，确认安装并启用。
+2. 打开已有工程，点击叠层图标，在插件面板里点「选择颜色 DDS」并多选与材质同名的贴图。也可在面板指定材质后选择单张 DDS。
+3. 滚轮缩放，观察车体侧板与炮塔。不同表面可能同时采样不同层级。点击「材质预览」或再次点击叠层图标会恢复工程材质并释放纹理。下次进入需要重新选择文件。
 
-![原视口的着色设置和 Mipmap 入口](docs/shots/02-menu.png)
+v0.3.1 使用通用 AEP 面板接口。旧版专用原型与截图说明见 [v0.2.0](https://github.com/bfftp0502/arachne-mipmap-preview/tree/v0.2.0)。
 
 ## 构建
 

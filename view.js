@@ -2,6 +2,39 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {DDSLoader} from 'three/addons/loaders/DDSLoader.js'
 
+import {prepare} from './chains.mjs'
+
+function viewportPanel(port,info){
+ const input=document.getElementById('files'),slot=document.getElementById('slot')
+ const status=document.getElementById('status')
+ document.querySelector('canvas').remove()
+ document.body.replaceChildren(input.parentElement,slot,status)
+ document.body.style.cssText='display:flex;flex-direction:column;align-items:start;gap:12px;padding:16px;height:auto'
+ input.accept='.dds'
+ input.parentElement.firstChild.textContent='选择颜色 DDS'
+ for(const name of info.slots)slot.add(new Option(name,name))
+ slot.style.maxWidth='100%'
+ status.textContent='自动匹配同名材质，可多选。也可先指定材质，再选一张 DDS。'
+ port.onmessage=({data})=>{status.textContent=data.error;input.disabled=false}
+ input.onchange=async()=>{
+  const files=[...input.files];input.value=''
+  if(!files.length)return
+  input.disabled=true;status.textContent='正在解码…'
+  try{
+   const chains=await prepare(files,info,slot.value)
+   port.postMessage({type:'viewport.mips',chains},[...new Set(chains.flatMap(c=>c.levels.map(l=>l.rgba)))])
+  }catch(error){status.textContent=error.message;input.disabled=false}
+ }
+}
+if(window===parent)standalone()
+else window.addEventListener('message',function connect(e){
+ if(e.source!==parent||e.data?.api!==1||!e.ports[0])return
+ window.removeEventListener('message',connect)
+ if(e.data.mips)viewportPanel(e.ports[0],e.data.mips)
+ else standalone()
+})
+
+function standalone(){
 const $=id=>document.getElementById(id), status=$('status'), slot=$('slot'), level=$('level')
 const canvas=document.querySelector('canvas')
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(36,1,.01,5000)
@@ -174,3 +207,4 @@ async function open(files){
 $('files').onchange=e=>{open(e.target.files);e.target.value=''}
 document.ondragover=e=>e.preventDefault()
 document.ondrop=e=>{e.preventDefault();open(e.dataTransfer.files)}
+}
